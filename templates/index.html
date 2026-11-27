@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat"><div class="label">Teachers</div><div class="value">{{ stats.teachers }}</div></div>
+  <div class="stat"><div class="label">Rooms</div><div class="value">{{ stats.rooms }}</div></div>
+  <div class="stat"><div class="label">Groups</div><div class="value">{{ stats.groups }}</div></div>
+  <div class="stat"><div class="label">Classes</div><div class="value">{{ stats.classes }}</div></div>
+  <div class="stat"><div class="label">Sessions placed</div><div class="value">{{ stats.sessions }}</div></div>
+</div>
+
+<div class="card">
+  <h2>Generate the timetable</h2>
+  <p>Each class gets its weekly sessions in the first free slot where the teacher, the room and the group are all free. Classes that cannot be fully placed are reported.</p>
+  <form method="post" action="{{ url_for('generate') }}">
+    <button class="btn" type="submit">Generate timetable</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Timetable</h2>
+  <div class="btn-row" style="margin-bottom: 12px;">
+    <a class="btn {{ 'secondary' if group_id else '' }}" href="{{ url_for('index') }}">All groups</a>
+    {% for g in groups %}
+    <a class="btn {{ '' if group_id == g.id else 'secondary' }}" href="{{ url_for('index', group=g.id) }}">{{ g.name }}</a>
+    {% endfor %}
+  </div>
+  {% if stats.sessions %}
+  <table>
+    <thead><tr><th>Day</th>{% for slot in slots %}<th>{{ slot }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for day in days %}
+      <tr>
+        <td><strong>{{ day }}</strong></td>
+        {% for slot in slots %}
+        <td>
+          {% for cell in cells.get((day, slot), []) %}
+          <div><strong>{{ cell.subject }}</strong><br><span class="help">{{ cell.teacher }} &middot; {{ cell.room }} &middot; {{ cell.group }}</span></div>
+          {% endfor %}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No timetable yet — press "Generate timetable" above.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Add a teacher</h2>
+  <form method="post" action="{{ url_for('add_teacher') }}">
+    <div class="form-row"><div class="field"><label for="tname">Name</label><input type="text" id="tname" name="name" required></div></div>
+    <button class="btn" type="submit">Add teacher</button>
+  </form>
+  {% if teachers %}<p class="help">{% for t in teachers %}#{{ t.id }} {{ t.name }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Add a room</h2>
+  <form method="post" action="{{ url_for('add_room') }}">
+    <div class="form-row">
+      <div class="field"><label for="rname">Room name</label><input type="text" id="rname" name="name" placeholder="Room 101" required></div>
+      <div class="field"><label for="rcap">Capacity</label><input type="number" id="rcap" name="capacity" min="1" value="60"></div>
+    </div>
+    <button class="btn" type="submit">Add room</button>
+  </form>
+  {% if rooms %}<p class="help">{% for r in rooms %}#{{ r.id }} {{ r.name }} ({{ r.capacity }}){% if not loop.last %} &middot; {% endif %}{% endfor %}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Add a class group</h2>
+  <form method="post" action="{{ url_for('add_group') }}">
+    <div class="form-row">
+      <div class="field"><label for="gname">Group name</label><input type="text" id="gname" name="name" placeholder="BSSE-7A" required></div>
+      <div class="field"><label for="gsize">Size (students)</label><input type="number" id="gsize" name="size" min="1" value="30"></div>
+    </div>
+    <button class="btn" type="submit">Add group</button>
+  </form>
+  {% if groups %}<p class="help">{% for g in groups %}#{{ g.id }} {{ g.name }} ({{ g.size }}){% if not loop.last %} &middot; {% endif %}{% endfor %}</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Add a class</h2>
+  <form method="post" action="{{ url_for('add_class') }}">
+    <div class="form-row">
+      <div class="field"><label for="csubject">Subject</label><input type="text" id="csubject" name="subject" required></div>
+      <div class="field"><label for="cteacher">Teacher</label><select id="cteacher" name="teacher_id">{% for t in teachers %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="cgroup">Group</label><select id="cgroup" name="group_id">{% for g in groups %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="croom">Room</label><select id="croom" name="room_id">{% for r in rooms %}<option value="{{ r.id }}">{{ r.name }} ({{ r.capacity }})</option>{% endfor %}</select></div>
+      <div class="field"><label for="csessions">Sessions per week</label><input type="number" id="csessions" name="sessions" min="1" max="10" value="2"></div>
+    </div>
+    <button class="btn" type="submit">Add class</button>
+  </form>
+  <p class="help">The room must be big enough for the group.</p>
+  {% if classes %}
+  <table>
+    <thead><tr><th>Subject</th><th>Teacher</th><th>Group</th><th>Room</th><th>Sessions/week</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for c in classes %}
+      <tr>
+        <td><strong>{{ c.subject }}</strong><br><span class="help">#{{ c.id }}</span></td>
+        <td>{{ (teachers|selectattr('id', 'equalto', c.teacher_id)|list|first).name if (teachers|selectattr('id', 'equalto', c.teacher_id)|list|first) else '?' }}</td>
+        <td>{{ (groups|selectattr('id', 'equalto', c.group_id)|list|first).name if (groups|selectattr('id', 'equalto', c.group_id)|list|first) else '?' }}</td>
+        <td>{{ (rooms|selectattr('id', 'equalto', c.room_id)|list|first).name if (rooms|selectattr('id', 'equalto', c.room_id)|list|first) else '?' }}</td>
+        <td class="num">{{ c.sessions_per_week }}</td>
+        <td><form class="inline" method="post" action="{{ url_for('delete_class', class_id=c.id) }}"><button class="btn small danger" type="submit" data-confirm="Delete class '{{ c.subject }}'?">Delete</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No classes yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

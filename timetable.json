@@ -1,0 +1,80 @@
+{
+  "teachers": [
+    {
+      "id": 1,
+      "name": "Dr. Sara Ali"
+    },
+    {
+      "id": 2,
+      "name": "Mr. Ahmed Raza"
+    },
+    {
+      "id": 3,
+      "name": "Ms. Fatima Noor"
+    }
+  ],
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Room 101",
+      "capacity": 60
+    },
+    {
+      "id": 2,
+      "name": "Lab 201",
+      "capacity": 50
+    },
+    {
+      "id": 3,
+      "name": "Room 102",
+      "capacity": 60
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "BSSE-7A",
+      "size": 45
+    },
+    {
+      "id": 2,
+      "name": "BSSE-7B",
+      "size": 40
+    }
+  ],
+  "classes": [
+    {
+      "id": 1,
+      "subject": "Advanced Web Technologies",
+      "teacher_id": 1,
+      "group_id": 1,
+      "room_id": 2,
+      "sessions_per_week": 3
+    },
+    {
+      "id": 2,
+      "subject": "Parallel & Distributed Computing",
+      "teacher_id": 2,
+      "group_id": 1,
+      "room_id": 1,
+      "sessions_per_week": 2
+    },
+    {
+      "id": 3,
+      "subject": "Communication Skills",
+      "teacher_id": 3,
+      "group_id": 1,
+      "room_id": 3,
+      "sessions_per_week": 2
+    },
+    {
+      "id": 4,
+      "subject": "Advanced Web Technologies",
+      "teacher_id": 1,
+      "group_id": 2,
+      "room_id": 2,
+      "sessions_per_week": 3
+    }
+  ],
+  "timetable": []
+}
